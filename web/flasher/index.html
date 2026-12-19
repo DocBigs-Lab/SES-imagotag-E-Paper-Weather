@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wetterstation flashen</title>
+<!-- Liegt unter https://flasher.docbigs-lab.de/wetterstation/ (Quelle: web/flasher/ im Repo).
+     Manifeste und .bin kommen von GitHub (bin/ im Branch main), ein neues Release
+     braucht deshalb nur den Push nach GitHub. Diese Seite nur neu hochladen, wenn
+     sie selbst sich ändert. -->
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c1f24;--mut:#5d6570;--line:#d8dce2;--acc:#0b63ce;--warn:#a35a00}
+@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1f2226;--fg:#e8eaed;--mut:#9aa3ad;--line:#353a40;--acc:#5aa2ff;--warn:#f0a947}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0 0 18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 8px}
+ol,ul{margin:0;padding-left:22px}li{margin:6px 0}
+code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 4px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.ver{color:var(--mut);font-size:14px}
+.warn{color:var(--warn)}
+.variant{display:grid;gap:8px;margin:14px 0 4px}
+.variant label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.variant label:has(input:checked){border-color:var(--acc)}
+.variant input{margin-top:5px}
+.variant small{display:block;color:var(--mut)}
+esp-web-install-button button[slot=activate]{font:inherit;font-weight:600;padding:12px 18px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.nosupport{color:var(--warn)}
+a{color:var(--acc)}
+</style>
+<!-- ESP Web Tools 10.4.0 vom eigenen Server (esp-web-tools/HERKUNFT.md). -->
+<script type="module" src="esp-web-tools/install-button.js"></script>
+<!-- Zähler ohne IP und Cookies, liegt auf diesem Server (statistik/). -->
+<script src="/statistik/zaehlen.js" data-projekt="wetterstation" defer></script>
+</head>
+<body>
+<main>
+<h1>Wetterstation flashen</h1>
+<p class="sub"><a href="../">← alle Projekte</a></p>
+<p class="sub">Wetter von Open-Meteo auf einem E-Paper-Panel aus SES-imagotag-Preisschildern (7,4", 5,81", 5,65", 4,2" in Schwarz/Weiß/Rot, 7,4" auch mit Gelb). Das Panel wird beim Start erkannt, eingestellt wird alles im Browser. <a href="https://github.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather" target="_blank" rel="noopener">Projekt auf GitHub</a></p>
+
+<section>
+  <h2>Board</h2>
+  <table>
+    <tr><th>Board</th><th>Schalter</th></tr>
+    <tr><td>Waveshare e-Paper ESP32 Driver Board</td><td>1 = B, 2 = ON</td></tr>
+    <tr><td>Seengreat ESP32-C6 E-Paper Driver Board</td><td>S1 = ON, S2 = ON</td></tr>
+  </table>
+  <p style="margin:8px 0 0">Der Installer erkennt den Chip und nimmt die passende Firmware. Jede Firmware läuft mit allen fünf Panels.</p>
+</section>
+
+<section>
+  <h2>Flashen</h2>
+  <ol>
+    <li>Variante wählen.</li>
+    <li>Board per USB-Kabel mit dem Rechner verbinden. Ein reines Ladekabel reicht nicht.</li>
+    <li>Auf „Installieren“ klicken und den Anschluss wählen.</li>
+    <li>Bei einem neuen Board „Gerät löschen“ bestätigen. Beim Aktualisieren nicht löschen, dann bleiben WLAN, Ort und alle Einstellungen erhalten.</li>
+  </ol>
+  <div class="variant">
+    <label><input type="radio" name="variant" value="netz" checked>
+      <span>Netzteil oder USB<small>Waveshare (ESP32) und Seengreat (ESP32-C6). Läuft dauerhaft mit Einstellungsseite im Heimnetz.</small></span></label>
+    <label><input type="radio" name="variant" value="akku">
+      <span>Akku<small>Nur Seengreat (ESP32-C6). Schläft zwischen den Aktualisierungen. Ohne Umbau am Board ist der Akku nach wenigen Wochen leer, siehe <a href="https://github.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather#akkubetrieb" target="_blank" rel="noopener">Akkubetrieb</a>.</small></span></label>
+  </div>
+  <p style="margin:16px 0 6px">
+    <esp-web-install-button id="install">
+      <button slot="activate">Installieren</button>
+      <span slot="unsupported" class="nosupport">Dieser Browser kann nicht flashen. Bitte Chrome oder Edge auf einem Rechner verwenden (nicht auf dem Handy).</span>
+      <span slot="not-allowed" class="nosupport">Flashen geht nur über https oder von localhost.</span>
+    </esp-web-install-button>
+  </p>
+  <p class="ver">Version <span id="ver">…</span></p>
+  <p class="warn" style="margin:10px 0 0">Findet der Installer das Board nicht: BOOT gedrückt halten, RESET kurz drücken, BOOT loslassen, dann noch einmal „Installieren“. Beim ESP32-C6 im Akkubetrieb ist das immer nötig, im Deep Sleep ist seine USB-Schnittstelle weg.</p>
+</section>
+
+<section>
+  <h2>Danach einrichten</h2>
+  <ol>
+    <li>Das Panel zeigt einen QR-Code und den Namen des Einrichtungs-WLANs, etwa <code>Wetterstation-A1B2</code>. Das WLAN ist offen.</li>
+    <li>QR-Code mit dem Handy scannen oder das WLAN von Hand wählen. Die Einstellungsseite öffnet sich meist von selbst, sonst <code>http://192.168.4.1</code> aufrufen.</li>
+    <li><b>WLAN:</b> Netz wählen, Passwort eintragen, speichern.</li>
+    <li><b>Ort:</b> Namen eingeben und suchen, der Treffer übernimmt Koordinaten und Zeitzone. Speichern.</li>
+    <li>Nach etwa einer halben Minute zeigt das Panel das Wetter. Die Seite ist danach im Heimnetz unter der IP aus der Fußzeile des Panels erreichbar.</li>
+  </ol>
+  <p style="margin:10px 0 0">Neue Geräte starten auf Englisch, umstellen unter <b>Display → Language / Sprache</b>. Ausführliche Anleitung: <a href="https://github.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather#einrichten" target="_blank" rel="noopener">README auf GitHub</a>.</p>
+</section>
+
+<section>
+  <h2>Später aktualisieren</h2>
+  <p style="margin:0">Ohne Kabel: auf der Einstellungsseite unter „Firmware“ die Datei für das Board hochladen. Die Einstellungen bleiben erhalten.</p>
+  <ul style="margin-top:8px">
+    <li><a href="https://raw.githubusercontent.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather/main/bin/wetterstation-waveshare-esp32.bin">wetterstation-waveshare-esp32.bin</a> (Waveshare)</li>
+    <li><a href="https://raw.githubusercontent.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather/main/bin/wetterstation-seengreat-esp32c6.bin">wetterstation-seengreat-esp32c6.bin</a> (Seengreat, Netzteil)</li>
+    <li><a href="https://raw.githubusercontent.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather/main/bin/wetterstation-seengreat-esp32c6-akku.bin">wetterstation-seengreat-esp32c6-akku.bin</a> (Seengreat, Akku)</li>
+  </ul>
+  <p style="margin:8px 0 0">Mit Kabel: hier „Installieren“ und nicht löschen.</p>
+</section>
+<p class="ver">Diese Seite zählt Aufrufe und Flash-Vorgänge mit Chip und Version, ohne IP-Adresse und ohne Cookies.</p>
+</main>
+<script>
+// Manifeste und Firmware liegen auf GitHub (bin/ im Branch main).
+var BIN = 'https://raw.githubusercontent.com/DocBigs-Lab/SES-imagotag-E-Paper-Weather/main/bin/';
+var MANIFEST = { netz: BIN + 'manifest.json', akku: BIN + 'manifest-akku.json' };
+var button = document.getElementById('install');
+
+function choose(v) { button.manifest = MANIFEST[v]; button.setAttribute('manifest', MANIFEST[v]); }
+document.querySelectorAll('input[name=variant]').forEach(function (r) {
+  r.addEventListener('change', function () { if (r.checked) choose(r.value); });
+});
+choose(document.querySelector('input[name=variant]:checked').value);
+
+fetch(MANIFEST.netz, { cache: 'no-store' }).then(function (r) { return r.json(); })
+  .then(function (m) { document.getElementById('ver').textContent = m.version; })
+  .catch(function () { document.getElementById('ver').textContent = 'unbekannt'; });
+</script>
+</body>
+</html>

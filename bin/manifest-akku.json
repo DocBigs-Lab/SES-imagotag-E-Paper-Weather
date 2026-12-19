@@ -1,0 +1,9 @@
+{
+  "name": "Wetterstation (Akku)",
+  "version": "1.4.1",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    { "chipFamily": "ESP32-C6", "parts": [ { "path": "wetterstation-seengreat-esp32c6-akku.bin", "offset": 0 } ] }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Wetterstation",
+  "version": "1.4.1",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    { "chipFamily": "ESP32", "parts": [ { "path": "wetterstation-waveshare-esp32.bin", "offset": 0 } ] },
+    { "chipFamily": "ESP32-C6", "parts": [ { "path": "wetterstation-seengreat-esp32c6.bin", "offset": 0 } ] }
+  ]
+}
